@@ -199,10 +199,17 @@ export abstract class BasesViewBase extends Component {
 			text: "New book",
 		});
 
+		// The button listens to both mousedown and click so it reacts before
+		// Bases' own handlers. A tap on a touch screen produces both, so only the
+		// first of them within a short window opens the search.
+		let lastOpenedAt = 0;
 		const openSearch = (e: Event) => {
 			e.stopPropagation();
 			e.preventDefault();
 			e.stopImmediatePropagation();
+			const now = Date.now();
+			if (now - lastOpenedAt < 600) return;
+			lastOpenedAt = now;
 			this.openSearchModal();
 		};
 

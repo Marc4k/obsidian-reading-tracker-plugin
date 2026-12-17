@@ -172,3 +172,37 @@
 .reading-tracker-manual-form-grid select {
 	width: 100%;
 }
+
+/* Phones: the modal fills the screen, so it scrolls as a whole */
+.is-phone .reading-tracker-search-modal {
+	width: 100%;
+	max-width: 100%;
+}
+
+.is-phone .reading-tracker-search-results {
+	max-height: none;
+	overflow-y: visible;
+}
+
+.is-phone .reading-tracker-result-item {
+	gap: 12px;
+	padding: 10px;
+}
+
+.is-phone .reading-tracker-result-cover img {
+	width: 56px;
+	height: 84px;
+}
+
+.is-phone .reading-tracker-result-actions {
+	flex-wrap: wrap;
+}
+
+.is-phone .reading-tracker-result-actions button {
+	flex: 1 1 auto;
+	min-height: 40px;
+}
+
+.is-phone .reading-tracker-manual-form-grid {
+	grid-template-columns: minmax(0, 1fr);
+}

@@ -1,4 +1,4 @@
-import { App, Modal, Notice, Setting, TFile } from 'obsidian';
+import { App, Modal, Notice, Platform, Setting, TFile } from 'obsidian';
 import { Book } from '../models/book';
 import { bookStatusLabel } from '../models/bookStatus';
 import { QuoteDraft, SessionDraft, sessionAmount } from '../models/readingSession';
@@ -151,8 +151,12 @@ export class RecordSessionModal extends Modal {
 		this.renderSubmitButton(container);
 
 		this.updateCalculations();
-		this.toInput?.focus();
-		this.toInput?.select();
+		// On a phone, focusing a field opens the keyboard over half the form
+		// before the reader has seen it, so let them tap the field they want.
+		if (!Platform.isMobile) {
+			this.toInput?.focus();
+			this.toInput?.select();
+		}
 	}
 
 	private renderBookHeader(container: HTMLElement, book: Book): void {
@@ -193,6 +197,10 @@ export class RecordSessionModal extends Modal {
 		const placeholder = positionPlaceholder(this.unit);
 
 		const grid = container.createDiv({ cls: 'reading-tracker-session-metrics-grid' });
+		// Which on-screen keyboard to offer for a position: digits for pages,
+		// digits with a decimal point for percent, the full keyboard for times
+		// because they need a colon.
+		const positionInputMode = this.unit === 'pages' ? 'numeric' : this.unit === 'percent' ? 'decimal' : 'text';
 
 		const dateField = grid.createEl('label', { cls: 'reading-tracker-metric-field' });
 		dateField.createSpan({ cls: 'reading-tracker-metric-label', text: 'Date' });
@@ -212,6 +220,7 @@ export class RecordSessionModal extends Modal {
 			type: 'text',
 			placeholder,
 		});
+		this.fromInput.inputMode = positionInputMode;
 		this.fromInput.value = initialValue;
 		this.fromInput.addEventListener('input', () => this.updateCalculations());
 
@@ -225,6 +234,7 @@ export class RecordSessionModal extends Modal {
 			type: 'text',
 			placeholder,
 		});
+		this.toInput.inputMode = positionInputMode;
 		this.toInput.value = initialValue;
 		this.toInput.addEventListener('input', () => this.updateCalculations());
 
@@ -239,6 +249,7 @@ export class RecordSessionModal extends Modal {
 			placeholder: '45',
 		});
 		this.minutesInput.min = '0';
+		this.minutesInput.inputMode = 'numeric';
 	}
 
 	private renderProgressSummary(container: HTMLElement, book: Book): void {

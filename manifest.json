@@ -1,11 +1,11 @@
 {
 	"id": "reading-tracker",
 	"name": "Reading Tracker",
-	"version": "0.1.2",
+	"version": "0.1.3",
 	"minAppVersion": "1.10.1",
 	"description": "One note per sitting with a book: how far you got, how long, and the passages you copied out.",
 	"author": "minseon9",
 	"authorUrl": "https://github.com/minseon9",
-	"isDesktopOnly": true,
+	"isDesktopOnly": false,
 	"fundingUrl": "https://buymeacoffee.com/minseon9"
 }

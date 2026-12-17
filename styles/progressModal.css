@@ -158,3 +158,40 @@
 	padding-top: 14px;
 	border-top: 1px solid var(--background-modifier-border);
 }
+
+/* Phones */
+.is-phone .reading-tracker-session-modal {
+	width: 100%;
+	max-width: 100%;
+}
+
+/* Two per row instead of four: date and minutes on top, from and to together below */
+.is-phone .reading-tracker-session-metrics-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.is-phone .reading-tracker-session-metrics-grid > .reading-tracker-metric-field:nth-child(1) { order: 1; }
+.is-phone .reading-tracker-session-metrics-grid > .reading-tracker-metric-field:nth-child(4) { order: 2; }
+.is-phone .reading-tracker-session-metrics-grid > .reading-tracker-metric-field:nth-child(2) { order: 3; }
+.is-phone .reading-tracker-session-metrics-grid > .reading-tracker-metric-field:nth-child(3) { order: 4; }
+
+.is-phone .reading-tracker-progress-summary-bar {
+	flex-wrap: wrap;
+	gap: 4px 16px;
+}
+
+.is-phone .reading-tracker-citation-input {
+	flex: 1 1 0;
+	width: auto;
+	min-width: 0;
+}
+
+.is-phone .reading-tracker-quote-remove {
+	padding: 8px 12px;
+}
+
+.is-phone .reading-tracker-progress-buttons button {
+	flex: 1;
+	min-height: 44px;
+}

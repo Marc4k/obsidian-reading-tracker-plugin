@@ -1,4 +1,4 @@
-import { Plugin, MarkdownView, TFile, TAbstractFile, normalizePath } from 'obsidian';
+import { Plugin, MarkdownView, Platform, TFile, TAbstractFile, normalizePath } from 'obsidian';
 import { DEFAULT_SETTINGS, ReadingTrackerSettings } from "./settings/types";
 import { ReadingTrackerSettingTab } from "./settings/settingTab";
 import { registerCommands } from "./commands";
@@ -108,7 +108,11 @@ export default class ReadingTrackerPlugin extends Plugin {
 			return;
 		}
 
-		const leaf = workspace.getRightLeaf(false) || workspace.getLeaf(true);
+		// On a phone or tablet the right sidebar is a narrow drawer that slides
+		// over the note, so the shelf opens as a regular tab there instead.
+		const leaf = Platform.isMobile
+			? workspace.getLeaf(false)
+			: workspace.getRightLeaf(false) || workspace.getLeaf(true);
 		await leaf.openFile(baseFile);
 		await workspace.revealLeaf(leaf);
 	}

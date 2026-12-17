@@ -153,7 +153,9 @@ Its catalogue is strongest for English-language books. Coverage of Korean and ot
 
 ## Requirements
 
-Obsidian 1.10.1 or later, on desktop. The views are built on Bases, which needs 1.10.1.
+Obsidian 1.10.1 or later, on desktop or mobile (iPhone, iPad, Android). The views are built on Bases, which needs 1.10.1.
+
+On a phone the shelf opens as a regular tab, cards and statistics switch to a single-column layout, and books move from "to read" to "reading" with the **Start reading** button, since there is no drag and drop on a touch screen.
 
 ## Installing it by hand
 
@@ -167,6 +169,11 @@ npm run deploy -- /path/to/your/vault
 
 Then in Obsidian: Settings → Community plugins → turn off **Restricted mode** →
 **Reload** → enable *Reading Tracker*.
+
+On mobile, copy `main.js`, `manifest.json` and `styles.css` into
+`<your vault>/.obsidian/plugins/reading-tracker/` (Obsidian Sync with community
+plugins turned on, or iCloud, carries the folder over from the desktop), then
+enable the plugin the same way.
 
 ## Development
 

@@ -68,7 +68,7 @@
 
 .reading-tracker-section-books {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
 	gap: 16px;
 	min-height: 100px;
 }
@@ -467,6 +467,9 @@
 	display: flex;
 	flex-direction: column;
 	gap: 10px;
+	/* As wide as the grid, so the legend stays under its right end when the card scrolls */
+	width: max-content;
+	min-width: 100%;
 }
 
 .reading-tracker-heatmap-grid {
@@ -613,7 +616,7 @@
 
 .reading-tracker-stats-cards-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
 	gap: 16px;
 	margin-bottom: 16px;
 }
@@ -650,6 +653,8 @@
 
 .reading-tracker-stats-toggle-header {
 	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
 	justify-content: space-between;
 	align-items: center;
 	margin-bottom: 16px;
@@ -692,7 +697,7 @@
 
 .reading-tracker-stats-charts-grid {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
 	gap: 16px;
 	margin-bottom: 16px;
 }
@@ -803,4 +808,190 @@
 .reading-tracker-details-secondary {
 	font-size: 11px;
 	color: var(--text-faint);
+}
+
+/* Touch screens (phones and tablets)
+   A finger needs a bigger target than a pointer, and a hover style sticks
+   after a tap, so cards get a pressed state instead. */
+.is-mobile .reading-tracker-book-card:hover {
+	border-color: var(--background-modifier-border);
+	box-shadow: none;
+}
+
+.is-mobile .reading-tracker-book-card:active,
+.is-mobile .reading-tracker-unread-item:active,
+.is-mobile .reading-tracker-library-item:active {
+	background-color: var(--background-modifier-hover);
+}
+
+.is-mobile .reading-tracker-record-button {
+	height: 36px;
+	padding: 0 16px;
+	font-size: 13.5px;
+}
+
+.is-mobile .reading-tracker-start-reading {
+	padding: 6px 12px;
+	font-size: 13px;
+}
+
+.is-mobile .reading-tracker-toggle-btn {
+	padding: 8px 14px;
+}
+
+/* The page scrolls already; a second scroll area inside it is hard to use with a finger */
+.is-mobile .reading-tracker-unread-list {
+	max-height: none;
+	overflow-y: visible;
+}
+
+/* Phones */
+.is-phone .reading-tracker-header {
+	padding: 10px 12px;
+}
+
+.is-phone .reading-tracker-shelf-content {
+	padding: 12px;
+}
+
+.is-phone .reading-tracker-section-header {
+	margin-bottom: 12px;
+}
+
+.is-phone .reading-tracker-section-books {
+	gap: 12px;
+}
+
+.is-phone .reading-tracker-book-card {
+	padding: 12px;
+}
+
+.is-phone .reading-tracker-card-body {
+	gap: 12px;
+}
+
+.is-phone .reading-tracker-book-cover {
+	width: 64px;
+	height: 96px;
+}
+
+.is-phone .reading-tracker-book-title {
+	font-size: 16px;
+}
+
+.is-phone .reading-tracker-book-author {
+	font-size: 13.5px;
+}
+
+.is-phone .reading-tracker-progress-position,
+.is-phone .reading-tracker-progress-percent {
+	font-size: 13px;
+}
+
+.is-phone .reading-tracker-progress-sub,
+.is-phone .reading-tracker-card-meta {
+	font-size: 12.5px;
+}
+
+.is-phone .reading-tracker-card-actions {
+	padding-top: 10px;
+}
+
+.is-phone .reading-tracker-record-button {
+	width: 100%;
+	height: 40px;
+	font-size: 14px;
+}
+
+.is-phone .reading-tracker-empty-drop-zone {
+	padding: 28px 16px;
+	min-height: 0;
+}
+
+.is-phone .reading-tracker-unread-subsection {
+	margin-top: 20px;
+}
+
+.is-phone .reading-tracker-subsection-header {
+	padding: 12px 4px;
+}
+
+.is-phone .reading-tracker-unread-item {
+	padding: 12px 6px;
+	min-height: 52px;
+}
+
+.is-phone .reading-tracker-unread-title {
+	font-size: 15px;
+}
+
+.is-phone .reading-tracker-unread-author {
+	font-size: 12.5px;
+}
+
+.is-phone .reading-tracker-empty-state {
+	padding: 40px 16px;
+}
+
+.is-phone .reading-tracker-library-item {
+	padding: 12px 6px;
+}
+
+.is-phone .reading-tracker-library-item-title {
+	font-size: 15px;
+}
+
+.is-phone .reading-tracker-library-item-author {
+	font-size: 13px;
+}
+
+.is-phone .reading-tracker-library-item-meta {
+	font-size: 12px;
+}
+
+.is-phone .reading-tracker-stats-container {
+	padding: 12px;
+}
+
+.is-phone .reading-tracker-stats-main-title {
+	margin-bottom: 20px;
+	font-size: 1.5em;
+}
+
+.is-phone .reading-tracker-stats-section {
+	margin-bottom: 28px;
+}
+
+.is-phone .reading-tracker-stats-section-heading,
+.is-phone .reading-tracker-toggleable-section-title,
+.is-phone .reading-tracker-stats-toggle-title {
+	font-size: 1.2em;
+}
+
+/* Two numbers side by side instead of one long column of cards */
+.is-phone .reading-tracker-stats-cards-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px;
+}
+
+.is-phone .reading-tracker-stat-card {
+	padding: 14px 12px;
+}
+
+.is-phone .reading-tracker-stat-desc {
+	font-size: 11px;
+}
+
+.is-phone .reading-tracker-stat-value {
+	font-size: 22px;
+	overflow-wrap: anywhere;
+}
+
+.is-phone .reading-tracker-stats-charts-grid {
+	gap: 12px;
+}
+
+.is-phone .reading-tracker-chart-panel,
+.is-phone .reading-tracker-heatmap-card {
+	padding: 12px;
 }

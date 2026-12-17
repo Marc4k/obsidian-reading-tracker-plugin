@@ -3,6 +3,7 @@
  * Renders bar and line charts for statistics visualization
  */
 
+import { Platform } from 'obsidian';
 import { formatDate } from '../../utils/dateUtils';
 
 export interface ChartDataPoint {
@@ -13,6 +14,13 @@ export interface ChartDataPoint {
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const CHART_HEIGHT = 200;
 const VIEW_WIDTH = 600;
+// A phone panel is about half as wide as a desktop one. Drawing into a
+// narrower canvas there keeps the labels at a readable size instead of
+// shrinking the whole desktop chart down.
+const PHONE_VIEW_WIDTH = 360;
+// Above this many points, a phone chart labels every other one so the
+// labels don't run into each other.
+const PHONE_MAX_LABELS = 7;
 const PADDING = 40;
 const Y_AXIS_STEPS = 5;
 const HEATMAP_WEEKS = 52;
@@ -115,14 +123,18 @@ export class ChartRenderer {
 
 		const chronologicalData = [...data].reverse();
 		const maxValue = Math.max(...chronologicalData.map(d => d.value), 1);
-		const plotWidth = VIEW_WIDTH - PADDING * 2;
+		const viewWidth = Platform.isPhone ? PHONE_VIEW_WIDTH : VIEW_WIDTH;
+		const plotWidth = viewWidth - PADDING * 2;
 		const plotHeight = CHART_HEIGHT - PADDING * 2;
+		const labelEvery = Platform.isPhone && chronologicalData.length > PHONE_MAX_LABELS
+			? Math.ceil(chronologicalData.length / PHONE_MAX_LABELS)
+			: 1;
 
 		const svg = doc.createElementNS(SVG_NS, 'svg');
 		svg.setAttribute('class', 'reading-tracker-line-chart-svg');
 		svg.setAttribute('width', '100%');
 		svg.setAttribute('height', `${CHART_HEIGHT}px`);
-		svg.setAttribute('viewBox', `0 0 ${VIEW_WIDTH} ${CHART_HEIGHT}`);
+		svg.setAttribute('viewBox', `0 0 ${viewWidth} ${CHART_HEIGHT}`);
 		svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
 
 		ChartRenderer.renderGridAndYAxis(svg, doc, maxValue, plotWidth, plotHeight);
@@ -145,9 +157,11 @@ export class ChartRenderer {
 			svg.appendChild(path);
 		}
 
-		for (const { x, y, item } of coordinates) {
-			ChartRenderer.renderDataPoint(svg, doc, x, y, item);
-		}
+		coordinates.forEach(({ x, y, item }, index) => {
+			// Count from the newest point so the most recent one always keeps its label.
+			const showLabel = (coordinates.length - 1 - index) % labelEvery === 0;
+			ChartRenderer.renderDataPoint(svg, doc, x, y, item, showLabel);
+		});
 
 		container.appendChild(svg);
 	}
@@ -189,7 +203,8 @@ export class ChartRenderer {
 		doc: Document,
 		x: number,
 		y: number,
-		item: ChartDataPoint
+		item: ChartDataPoint,
+		showLabel = true
 	): void {
 		const circle = doc.createElementNS(SVG_NS, 'circle');
 		circle.setAttribute('cx', x.toString());
@@ -209,6 +224,8 @@ export class ChartRenderer {
 			text.textContent = item.value.toString();
 			svg.appendChild(text);
 		}
+
+		if (!showLabel) return;
 
 		const label = doc.createElementNS(SVG_NS, 'text');
 		label.setAttribute('x', x.toString());

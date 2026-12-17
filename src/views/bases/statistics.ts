@@ -89,6 +89,11 @@ export class StatisticsBasesView extends BasesViewBase {
 			cls: 'reading-tracker-heatmap-card',
 		});
 		ChartRenderer.renderActivityHeatmap(heatmapCard, doc, stats.dailyActivity);
+		// On a narrow screen the year doesn't fit and the card scrolls sideways.
+		// Start at the right end, where the recent weeks are, not a year ago.
+		doc.defaultView?.requestAnimationFrame(() => {
+			heatmapCard.scrollLeft = heatmapCard.scrollWidth;
+		});
 	}
 
 	private renderOverallSection(

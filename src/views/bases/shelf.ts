@@ -1,4 +1,4 @@
-import { TFile, setIcon } from 'obsidian';
+import { Platform, TFile, setIcon } from 'obsidian';
 import { Book, formatSeriesLabel } from '../../models/book';
 import { formatAmount, toReadingUnit } from '../../models/readingUnit';
 import { BasesViewBase } from './base';
@@ -102,7 +102,10 @@ export class ShelfBasesView extends BasesViewBase {
 
 		dropZone.createEl('p', {
 			cls: 'reading-tracker-empty-drop-title',
-			text: 'Drag a book from "to read" here, or click "start reading" to begin.',
+			// There is no drag and drop on a touch screen, only the button.
+			text: Platform.isMobile
+				? 'Tap "start reading" on a book below to begin.'
+				: 'Drag a book from "to read" here, or click "start reading" to begin.',
 		});
 
 		dropZone.createEl('p', {
@@ -266,7 +269,9 @@ export class ShelfBasesView extends BasesViewBase {
 		const listItem = list.createEl('li', {
 			cls: 'reading-tracker-unread-item',
 		});
-		listItem.draggable = true;
+		// A draggable item on a touch screen steals the long press and can get
+		// in the way of scrolling; the "start reading" button does the same job.
+		listItem.draggable = !Platform.isMobile;
 		listItem.dataset.bookPath = file.path;
 
 		let isDragging = false;
