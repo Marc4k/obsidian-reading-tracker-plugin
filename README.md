@@ -107,9 +107,9 @@ Ranges can be written with `-`, `–`, `~`, `→`, or `->`.
 Four are generated in `Reading Tracker/Views/`:
 
 - **Shelf** — what you're reading and what's next. Drag a book from "To read" into "Reading", or use the **Start reading** button. Most recently read first.
-- **Library** — everything you're not currently reading, grouped into unread, finished, and abandoned.
+- **Library** — everything you're not currently reading, grouped into unread, finished, and abandoned. A finished book has a **Read again** button.
 - **Sessions** — every sitting across every book, newest first. A plain Bases table, because the session notes keep their facts in properties.
-- **Statistics** — books and pages finished, days you read on, time spent, average rating, books abandoned, yearly and monthly trends, top categories.
+- **Statistics** — books and pages finished (a book read twice counts twice), days you read on, time spent, average rating, books abandoned, yearly and monthly trends, top categories.
 
 ## Book properties
 
@@ -131,10 +131,22 @@ rating: 5           # 1-5, optional
 read_page: 260
 read_started: 2026-10-01 21:40:00
 read_finished:
+previous_reads:     # finish dates of earlier reads, only for a book read more than once
+  - 2025-03-12
 ---
 ```
 
 No `created`, no `updated`, no session index. Obsidian already tracks when a note was made and last changed, and the sittings are notes of their own — so there is nothing here to keep in step with anything else.
+
+## Reading a book again
+
+Select **Read again** on a finished book in the Library, or run **Read this book again** from the command palette while its note is open. The book goes back on the shelf with a "2nd read" badge and starts again from the beginning.
+
+The finished read isn't lost: its finish date moves into `previous_reads`, and a line such as `- Started the 2nd read on 2026-12-18` marks the spot in the book's reading history. `read_started`, `read_finished` and `read_page` then describe the new read.
+
+Every finished read counts in the statistics. A book read twice adds two finished books, each in the month and year it was finished, and its pages count twice. The Library shows "Read 2×" on it.
+
+Recording a sitting with a finished book without choosing **Read again** is fine too: the time and the day count, but no new read starts.
 
 ## Settings
 

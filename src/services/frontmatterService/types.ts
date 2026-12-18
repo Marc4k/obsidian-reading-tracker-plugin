@@ -23,5 +23,7 @@ export interface Frontmatter {
 	read_page?: number;
 	read_started?: string;
 	read_finished?: string | null;
+	/** Finish dates of earlier reads, oldest first. */
+	previous_reads?: string[] | string;
 	[key: string]: unknown;
 }

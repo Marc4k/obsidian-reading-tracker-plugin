@@ -1,5 +1,5 @@
 import { App, TFile, setIcon } from 'obsidian';
-import { Book, formatSeriesLabel } from '../models/book';
+import { Book, currentReadNumber, formatSeriesLabel, isInCurrentRead, ordinal } from '../models/book';
 import { BookWithReadingHistory } from '../models/bookWithReadingHistory';
 import {
 	ReadingUnit,
@@ -102,6 +102,14 @@ export class BookCard {
 			});
 		}
 
+		const readNumber = currentReadNumber(this.book);
+		if (readNumber > 1) {
+			titleRow.createSpan({
+				cls: 'reading-tracker-series-pill reading-tracker-reread-pill',
+				text: `${ordinal(readNumber)} read`,
+			});
+		}
+
 		if (this.book.author && this.book.author.length > 0) {
 			infoContainer.createDiv({
 				cls: 'reading-tracker-book-author',
@@ -167,7 +175,8 @@ export class BookCard {
 		});
 
 		const startedDate = dayOf(this.book.readStarted);
-		if (this.book.lastReadDate) {
+		// On a reread, a sitting from an earlier read isn't "last read" for this one.
+		if (this.book.lastReadDate && isInCurrentRead(this.book, this.book.lastReadDate)) {
 			metaRow.createSpan({
 				cls: 'reading-tracker-meta-item is-accent',
 				text: `Last read ${this.book.lastReadDate}`,

@@ -4,6 +4,7 @@ import {registerSearchBookCommand} from './searchBook';
 import {registerRecordSessionCommand} from './recordSession';
 import {registerResetViewsCommand} from './resetViews';
 import {registerOpenShelfCommand} from './openShelf';
+import {registerReadAgainCommand} from './readAgain';
 
 /**
  * Register all commands
@@ -13,4 +14,5 @@ export function registerCommands(app: App, plugin: ReadingTrackerPlugin): void {
 	registerRecordSessionCommand(app, plugin);
 	registerResetViewsCommand(plugin);
 	registerOpenShelfCommand(plugin);
+	registerReadAgainCommand(app, plugin);
 }

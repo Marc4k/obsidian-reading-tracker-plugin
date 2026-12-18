@@ -22,6 +22,7 @@ const PROPERTY_OF: Record<string, keyof Frontmatter> = {
 	rating: 'rating',
 	readStarted: 'read_started',
 	readFinished: 'read_finished',
+	previousReads: 'previous_reads',
 };
 
 export class FrontmatterConverter {
@@ -72,7 +73,25 @@ export class FrontmatterConverter {
 			rating: FrontmatterConverter.toOptionalNumber(frontmatter.rating),
 			readStarted: FrontmatterConverter.toOptionalString(frontmatter.read_started),
 			readFinished: FrontmatterConverter.toOptionalString(frontmatter.read_finished),
+			previousReads: FrontmatterConverter.toDayList(frontmatter.previous_reads),
 		};
+	}
+
+	/**
+	 * A list of dates as YYYY-MM-DD, oldest first. Accepts a single date, a
+	 * list, full timestamps and YAML dates, and drops anything that isn't a date.
+	 */
+	static toDayList(value: unknown): string[] {
+		const items: unknown[] = Array.isArray(value) ? value : value === undefined || value === null ? [] : [value];
+		const days: string[] = [];
+		for (const item of items) {
+			const text = item instanceof Date && !Number.isNaN(item.getTime())
+				? item.toISOString()
+				: typeof item === 'string' ? item.trim() : '';
+			const day = text.match(/^\d{4}-\d{2}-\d{2}/)?.[0];
+			if (day) days.push(day);
+		}
+		return days.sort();
 	}
 
 	private static toOptionalString(value: unknown): string | undefined {

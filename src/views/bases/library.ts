@@ -1,5 +1,5 @@
 import { TFile } from 'obsidian';
-import { Book, formatBookTitleWithSeries } from '../../models/book';
+import { Book, formatBookTitleWithSeries, timesFinished } from '../../models/book';
 import { formatAmount, formatPosition, toReadingUnit } from '../../models/readingUnit';
 import { BasesViewBase } from './base';
 import { dayOf, formatDate } from '../../utils/dateUtils';
@@ -137,6 +137,32 @@ export class LibraryBasesView extends BasesViewBase {
 		}
 
 		this.renderBookMeta(listItem, book, file, type);
+
+		if (type === 'finished') {
+			const readAgain = listItem.createEl('button', {
+				cls: 'reading-tracker-start-reading reading-tracker-read-again',
+				text: 'Read again',
+			});
+			readAgain.setAttr('aria-label', 'Start a new read of this book. The finished read still counts.');
+			readAgain.addEventListener('click', (e) => {
+				// Keep the click from opening the note as well.
+				e.preventDefault();
+				e.stopPropagation();
+				void this.readAgain(file);
+			});
+		}
+	}
+
+	/** Start a reread; the book leaves the library and goes back on the shelf. */
+	private async readAgain(file: TFile): Promise<void> {
+		try {
+			await this.bookFileUpdater.readAgain(file);
+			window.setTimeout(() => {
+				void this.render();
+			}, 300);
+		} catch (error) {
+			console.error('[Reading Tracker] Error starting a reread:', error);
+		}
 	}
 
 	private renderBookMeta(
@@ -156,6 +182,11 @@ export class LibraryBasesView extends BasesViewBase {
 			metaEl.createSpan({ text: `Finished: ${finishedDate}` });
 		} else if (type !== 'finished') {
 			metaEl.createSpan({ text: `Added: ${formatDate(new Date(file.stat.ctime))}` });
+		}
+
+		const reads = timesFinished(book);
+		if (reads > 1) {
+			metaEl.createSpan({ cls: 'reading-tracker-read-count', text: `Read ${reads}×` });
 		}
 
 		if (type === 'abandoned' && book.readPage) {

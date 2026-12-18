@@ -34,6 +34,9 @@ columns:
   - id: note.read_finished
     display-name: Finished
     type: date
+  - id: note.previous_reads
+    display-name: Earlier reads
+    type: list
   - id: note.rating
     display-name: Rating
     type: number

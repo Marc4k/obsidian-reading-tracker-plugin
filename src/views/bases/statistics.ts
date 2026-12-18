@@ -112,7 +112,12 @@ export class StatisticsBasesView extends BasesViewBase {
 		});
 
 		const cards = [
-			{ label: 'Finished books', value: stats.finished, color: 'var(--interactive-success)' },
+			// Each finished read counts, so a book read twice adds two.
+			{
+				label: stats.rereads > 0 ? `Finished books (${stats.rereads} ${stats.rereads === 1 ? 'reread' : 'rereads'})` : 'Finished books',
+				value: stats.finished,
+				color: 'var(--interactive-success)',
+			},
 			{ label: 'Reading days', value: stats.totalReadingDays, color: 'var(--text-accent)' },
 			{
 				label: 'Current streak',

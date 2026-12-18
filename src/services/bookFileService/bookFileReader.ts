@@ -1,5 +1,5 @@
 import { App, TFile, normalizePath } from 'obsidian';
-import { Book } from '../../models/book';
+import { Book, isInCurrentRead } from '../../models/book';
 import { BookWithReadingHistory } from '../../models/bookWithReadingHistory';
 import { ReadingSession } from '../../models/readingSession';
 import { toReadingUnit } from '../../models/readingUnit';
@@ -54,7 +54,12 @@ export class BookFileReader {
 		}
 
 		const days = new Set(sessions.map((session) => session.date));
-		let furthest = sessions.reduce((max, session) => Math.max(max, session.to), 0);
+		// Days and minutes add up across every read; how far along the reader
+		// is only looks at the current one.
+		const inCurrentRead = (date: string) => isInCurrentRead(bookData, date);
+		let furthest = sessions
+			.filter((session) => inCurrentRead(session.date))
+			.reduce((max, session) => Math.max(max, session.to), 0);
 		const minutesRead = sessions.reduce((total, session) => total + (session.minutes ?? 0), 0);
 		const quoteCount = sessions.reduce((total, session) => total + session.quoteCount, 0);
 		let sessionCount = sessions.length;
@@ -64,7 +69,9 @@ export class BookFileReader {
 		for (const entry of ReadingIndex.parse(body, heading, unit)) {
 			if (entry.hasLink) continue;
 			days.add(entry.date);
-			furthest = Math.max(furthest, entry.to);
+			if (inCurrentRead(entry.date)) {
+				furthest = Math.max(furthest, entry.to);
+			}
 			sessionCount++;
 		}
 

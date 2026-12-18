@@ -1,5 +1,5 @@
 import { App, TFile } from 'obsidian';
-import { Book } from '../../models/book';
+import { Book, isInCurrentRead, ordinal } from '../../models/book';
 import { toBookStatus } from '../../models/bookStatus';
 import { ReadingSession, SessionDraft } from '../../models/readingSession';
 import { effectiveTotal, toReadingUnit } from '../../models/readingUnit';
@@ -37,6 +37,44 @@ export class BookFileUpdater {
 				frontmatter.read_started = formatDateTime();
 			}
 		});
+	}
+
+	/**
+	 * Start reading a finished book again.
+	 *
+	 * The finished read is kept: its finish date moves to `previous_reads`, so
+	 * it still counts in the statistics. The book then starts a new read from
+	 * the beginning, with today as `read_started`, and goes back on the shelf.
+	 * A line in the reading history marks where the new read begins.
+	 *
+	 * Does nothing unless the book is finished.
+	 */
+	async readAgain(file: TFile): Promise<void> {
+		let readNumber = 0;
+		await NoteAccess.updateFrontmatter(this.app, file, (frontmatter) => {
+			if (toBookStatus(frontmatter.status) !== 'finished') {
+				return;
+			}
+			const previous = FrontmatterConverter.toDayList(frontmatter.previous_reads);
+			const finishedOn = FrontmatterConverter.toDayList(frontmatter.read_finished)[0] ?? formatDate();
+			previous.push(finishedOn);
+			previous.sort();
+
+			frontmatter.previous_reads = previous;
+			frontmatter.status = 'reading';
+			frontmatter.read_page = 0;
+			frontmatter.read_started = formatDateTime();
+			delete frontmatter.read_finished;
+			readNumber = previous.length + 1;
+		});
+
+		if (readNumber > 0) {
+			// No date at the start of the line, so the index never reads it as a sitting.
+			const line = `- Started the ${ordinal(readNumber)} read on ${formatDate()}`;
+			await NoteAccess.updateBody(this.app, file, (body) =>
+				ReadingIndex.appendLine(body, line, this.settings.readingHistoryHeading)
+			);
+		}
 	}
 
 	/**
@@ -84,13 +122,20 @@ export class BookFileUpdater {
 		return { session, sessionFile };
 	}
 
-	/** The furthest position reached so far, from the index or the book itself. */
+	/**
+	 * The furthest position reached so far in the current read, from the
+	 * index or the book itself. On a reread, sittings from earlier reads are
+	 * left out, or the new read would start at the last page.
+	 */
 	static lastPosition(frontmatter: Frontmatter | null, body: string, heading: string): number {
 		const unit = toReadingUnit(frontmatter?.reading_unit);
-		const furthest = ReadingIndex.parse(body, heading, unit).reduce(
-			(max, entry) => Math.max(max, entry.to),
-			0
-		);
+		const currentRead = {
+			previousReads: FrontmatterConverter.toDayList(frontmatter?.previous_reads),
+			readStarted: typeof frontmatter?.read_started === 'string' ? frontmatter.read_started : undefined,
+		};
+		const furthest = ReadingIndex.parse(body, heading, unit)
+			.filter((entry) => isInCurrentRead(currentRead, entry.date))
+			.reduce((max, entry) => Math.max(max, entry.to), 0);
 		const readPage = typeof frontmatter?.read_page === 'number' ? frontmatter.read_page : 0;
 		return Math.max(furthest, readPage);
 	}

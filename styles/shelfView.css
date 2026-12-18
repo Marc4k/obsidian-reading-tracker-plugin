@@ -562,6 +562,22 @@
 	flex-wrap: wrap;
 }
 
+/* Rereads */
+.reading-tracker-reread-pill {
+	color: var(--text-accent);
+	border-color: var(--text-accent);
+	background-color: transparent;
+}
+
+.reading-tracker-read-count {
+	color: var(--text-accent);
+	font-weight: 600;
+}
+
+.reading-tracker-read-again {
+	margin-top: 8px;
+}
+
 .reading-tracker-library-empty-state {
 	display: flex;
 	flex-direction: column;

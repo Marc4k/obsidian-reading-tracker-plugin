@@ -1,3 +1,4 @@
+import { timesFinished } from '../../models/book';
 import { BookWithReadingHistory } from '../../models/bookWithReadingHistory';
 import { toReadingUnit } from '../../models/readingUnit';
 import { dayOf, formatDate } from '../../utils/dateUtils';
@@ -15,7 +16,10 @@ export interface BookStatistics {
 	totalBooks: number;
 	reading: number;
 	unread: number;
+	/** Finished reads: a book read twice counts twice. */
 	finished: number;
+	/** Finished reads beyond each book's first. */
+	rereads: number;
 	abandoned: number;
 	totalPages: number;
 	/** Mean rating across rated books, or 0 when nothing is rated. */
@@ -49,6 +53,7 @@ export class ReadingStatisticsCalculator {
 			reading: 0,
 			unread: 0,
 			finished: 0,
+			rereads: 0,
 			abandoned: 0,
 			totalPages: 0,
 			averageRating: 0,
@@ -81,22 +86,26 @@ export class ReadingStatisticsCalculator {
 				stats.dailyActivity[day] = (stats.dailyActivity[day] ?? 0) + 1;
 			}
 
-			if (book.status !== 'finished') {
+			// A book being reread was still finished before, so its earlier
+			// reads count even while the current one is in progress.
+			if (timesFinished(book) === 0) {
 				continue;
 			}
 
 			ReadingStatisticsCalculator.accumulateCategories(stats.categoryCounts, book.category);
 
-			if (bookReadingDays.size > 0) {
-				sessionDaysOfFinishedBooks += bookReadingDays.size;
-				finishedBooksWithSessions++;
+			for (const read of ReadingStatisticsCalculator.finishedReads(book, bookReadingDays)) {
+				if (read.readingDays > 0) {
+					sessionDaysOfFinishedBooks += read.readingDays;
+					finishedBooksWithSessions++;
+				}
+				ReadingStatisticsCalculator.accumulateFinishedPeriod(
+					stats,
+					book,
+					read.finishedOn,
+					read.readingDays
+				);
 			}
-
-			ReadingStatisticsCalculator.accumulateFinishedPeriod(
-				stats,
-				book,
-				bookReadingDays.size
-			);
 		}
 
 		const sortedDays = [...allReadingDays].sort();
@@ -127,10 +136,10 @@ export class ReadingStatisticsCalculator {
 			case 'abandoned':
 				stats.abandoned++;
 				break;
-			case 'finished':
-				stats.finished++;
-				break;
 		}
+		const finishedReads = timesFinished(book);
+		stats.finished += finishedReads;
+		stats.rereads += Math.max(0, finishedReads - 1);
 	}
 
 	private static accumulateBookTotals(
@@ -146,6 +155,8 @@ export class ReadingStatisticsCalculator {
 		if (unit === 'pages') {
 			if (book.totalPages) stats.totalPages += book.totalPages;
 			if (book.readPage) stats.readPages += book.readPage;
+			// Every earlier read went through the whole book.
+			if (book.totalPages) stats.readPages += book.totalPages * (book.previousReads?.length ?? 0);
 		}
 
 		stats.totalMinutes += book.minutesRead;
@@ -174,16 +185,42 @@ export class ReadingStatisticsCalculator {
 		}
 	}
 
+	/**
+	 * Each finished read of a book with the day it ended and how many days it
+	 * was read on. A reading day belongs to the read that ended next after it;
+	 * the current read also starts no earlier than `read_started`.
+	 */
+	private static finishedReads(
+		book: BookWithReadingHistory,
+		readingDays: ReadonlySet<string>
+	): Array<{ finishedOn: string; readingDays: number }> {
+		const days = [...readingDays].sort();
+		const reads: Array<{ finishedOn: string; readingDays: number }> = [];
+		let after = '';
+
+		for (const finishedOn of book.previousReads ?? []) {
+			const count = days.filter((day) => day > after && day <= finishedOn).length;
+			reads.push({ finishedOn, readingDays: count });
+			after = finishedOn;
+		}
+
+		const finishedOn = dayOf(book.readFinished);
+		if (book.status === 'finished' && finishedOn) {
+			const startedOn = (book.previousReads?.length ?? 0) > 0 ? dayOf(book.readStarted) : undefined;
+			const from = startedOn && startedOn > after ? startedOn : after;
+			const count = days.filter((day) => (startedOn ? day >= from : day > from) && day <= finishedOn).length;
+			reads.push({ finishedOn, readingDays: count });
+		}
+
+		return reads;
+	}
+
 	private static accumulateFinishedPeriod(
 		stats: BookStatistics,
 		book: BookWithReadingHistory,
+		finishedDay: string,
 		readingDayCount: number
 	): void {
-		const finishedDay = dayOf(book.readFinished);
-		if (!finishedDay) {
-			return;
-		}
-
 		const year = finishedDay.slice(0, 4);
 		const month = finishedDay.slice(0, 7);
 		const pageCount = toReadingUnit(book.readingUnit) === 'pages' ? (book.totalPages ?? 0) : 0;
