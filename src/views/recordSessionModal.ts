@@ -1,5 +1,5 @@
 import { App, Modal, Notice, Platform, Setting, TFile } from 'obsidian';
-import { Book } from '../models/book';
+import { Book, MAX_RATING, formatRating } from '../models/book';
 import { bookStatusLabel } from '../models/bookStatus';
 import { QuoteDraft, SessionDraft, sessionAmount } from '../models/readingSession';
 import {
@@ -330,8 +330,9 @@ export class RecordSessionModal extends Modal {
 		});
 		const ratingSelect = ratingField.createEl('select', { cls: 'dropdown' });
 		ratingSelect.createEl('option', { value: '', text: 'Not rated' });
-		for (let stars = 1; stars <= 5; stars++) {
-			ratingSelect.createEl('option', { value: stars.toString(), text: '★'.repeat(stars) });
+		// Highest first: a rating is usually near the top of the scale.
+		for (let score = MAX_RATING; score >= 1; score--) {
+			ratingSelect.createEl('option', { value: score.toString(), text: formatRating(score) });
 		}
 		ratingSelect.value = this.rating !== null ? this.rating.toString() : '';
 		ratingSelect.addEventListener('change', () => {

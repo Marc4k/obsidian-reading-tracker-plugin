@@ -127,7 +127,7 @@ series_position:
 total: 216          # total pages — or 100 for percent, total minutes for time
 status: reading     # unread / reading / finished / abandoned
 reading_unit: pages
-rating: 5           # 1-5, optional
+rating: 8           # 1-10, optional
 read_page: 260
 read_started: 2026-10-01 21:40:00
 read_finished:

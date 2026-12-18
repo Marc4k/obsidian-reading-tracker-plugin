@@ -35,6 +35,7 @@ export interface Book {
 	readPage?: number;
 	readStarted?: string;
 	readFinished?: string;
+	/** 1-10, see `MAX_RATING`. */
 	rating?: number;
 
 	/**
@@ -43,6 +44,15 @@ export interface Book {
 	 * describe the current read; a reread moves the old finish date here.
 	 */
 	previousReads?: string[];
+}
+
+/** Ratings run from 1 to this. */
+export const MAX_RATING = 10;
+
+/** `8/10`. Also used for averages, with one decimal: `7.4/10`. */
+export function formatRating(rating: number): string {
+	const value = Number.isInteger(rating) ? String(rating) : rating.toFixed(1);
+	return `${value}/${MAX_RATING}`;
 }
 
 /**

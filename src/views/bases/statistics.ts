@@ -16,6 +16,7 @@ import { ChartPanel } from '../components/ChartPanel';
 import { ToggleButtonGroup } from '../components/ToggleButtonGroup';
 import { DetailsListRow } from '../components/DetailsListRow';
 import { GoalCard } from '../components/GoalCard';
+import { formatRating } from '../../models/book';
 
 interface PeriodRenderConfig {
 	keys: string[];
@@ -168,7 +169,7 @@ export class StatisticsBasesView extends BasesViewBase {
 			},
 			{
 				label: 'Average rating',
-				value: stats.averageRating > 0 ? `${stats.averageRating.toFixed(1)} ★` : '-',
+				value: stats.averageRating > 0 ? formatRating(stats.averageRating) : '-',
 				color: 'var(--text-accent)',
 			},
 		];

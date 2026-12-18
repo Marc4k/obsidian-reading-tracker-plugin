@@ -1,9 +1,8 @@
-import { Book } from '../models/book';
+import { Book, MAX_RATING } from '../models/book';
 import { isBookStatus } from '../models/bookStatus';
 import { isReadingUnit } from '../models/readingUnit';
 
 const MIN_RATING = 0;
-const MAX_RATING = 5;
 
 export class ValidationUtils {
 	static validateAndFixBook(book: Partial<Book>): Partial<Book> {

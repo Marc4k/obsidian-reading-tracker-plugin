@@ -1,5 +1,5 @@
 import { TFile } from 'obsidian';
-import { Book, formatBookTitleWithSeries, timesFinished } from '../../models/book';
+import { Book, formatBookTitleWithSeries, formatRating, timesFinished } from '../../models/book';
 import { formatAmount, formatPosition, toReadingUnit } from '../../models/readingUnit';
 import { BasesViewBase } from './base';
 import { dayOf, formatDate } from '../../utils/dateUtils';
@@ -194,7 +194,7 @@ export class LibraryBasesView extends BasesViewBase {
 		}
 
 		if (book.rating !== undefined && book.rating > 0) {
-			metaEl.createSpan({ text: '★'.repeat(book.rating) });
+			metaEl.createSpan({ text: formatRating(book.rating) });
 		}
 
 		if (book.totalPages) {
