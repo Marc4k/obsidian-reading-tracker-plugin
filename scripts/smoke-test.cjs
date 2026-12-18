@@ -31,6 +31,12 @@ class Plugin extends Component {
 	async loadData() { return {}; }
 	async saveData() {}
 }
+class Events {
+	on() { return {}; }
+	off() {}
+	offref() {}
+	trigger() {}
+}
 class Modal extends Component { constructor(app) { super(); this.app = app; } setTitle() {} open() {} close() {} }
 class PluginSettingTab extends Component { constructor(app, plugin) { super(); this.app = app; this.plugin = plugin; } }
 class Setting {
@@ -43,9 +49,10 @@ class Setting {
 }
 
 const obsidianStub = {
-	Component, Plugin, Modal, PluginSettingTab, Setting,
+	Component, Events, Plugin, Modal, PluginSettingTab, Setting,
 	TFile: class {}, TFolder: class {}, TAbstractFile: class {},
 	MarkdownView: class extends Component {}, Notice: class {},
+	Platform: { isMobile: false, isPhone: false, isDesktop: true },
 	normalizePath: (p) => p.replace(/\/+/g, '/').replace(/^\//, ''),
 	requestUrl: async () => ({ status: 200, json: {} }),
 	requireApiVersion: () => true,

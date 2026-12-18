@@ -5,6 +5,10 @@ import { BookWithReadingHistory } from "../../models/bookWithReadingHistory";
 import { BookFileReader } from "../../services/bookFileService/bookFileReader";
 import { BookFileUpdater } from "../../services/bookFileService/bookFileUpdater";
 import { SearchModal } from "../bookSearchModal";
+import { SessionNoteReader } from "../../services/sessionService/sessionNoteReader";
+import { ReadingGoalProgress, minutesByDay, readingGoalProgress } from "../../models/readingGoal";
+import { readingGoalHours } from "../../settings/types";
+import { formatDate } from "../../utils/dateUtils";
 
 /**
  * Minimal interface for Bases view configuration
@@ -58,6 +62,7 @@ export abstract class BasesViewBase extends Component {
 	 */
 	onload(): void {
 		this.setupContainer();
+		this.registerEvent(this.plugin.events.on('settings-changed', () => this.onDataUpdated()));
 
 		// Wait a bit for Bases to populate data
 		window.requestAnimationFrame(() => {
@@ -226,6 +231,20 @@ export abstract class BasesViewBase extends Component {
 		});
 
 		return newBookBtn;
+	}
+
+	/**
+	 * Progress towards the reading goal for a year, or null when none is set.
+	 * Minutes come from every session note, not just the books this view
+	 * shows, so the shelf counts time spent on finished books too.
+	 */
+	protected readingGoalProgress(year: number): ReadingGoalProgress | null {
+		const hours = readingGoalHours(this.plugin.settings, year);
+		if (!hours) return null;
+		const sessions = [
+			...new SessionNoteReader(this.appInstance).byBook(this.plugin.settings.bookFolder).values(),
+		].flat();
+		return readingGoalProgress(hours, minutesByDay(sessions), year, formatDate());
 	}
 
 	protected openSearchModal(): void {

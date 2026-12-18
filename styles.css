@@ -1040,6 +1040,128 @@
 	color: var(--text-faint);
 }
 
+/* Reading goal */
+.reading-tracker-goal-card {
+	padding: 18px 20px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background-color: var(--background-secondary);
+	margin-bottom: 16px;
+}
+
+.reading-tracker-goal-card.is-compact {
+	padding: 12px 14px;
+	margin-bottom: 20px;
+}
+
+.reading-tracker-goal-top {
+	display: flex;
+	justify-content: space-between;
+	align-items: baseline;
+	gap: 12px;
+	margin-bottom: 10px;
+}
+
+.reading-tracker-goal-read {
+	font-size: 26px;
+	font-weight: 700;
+	color: var(--text-normal);
+}
+
+.reading-tracker-goal-of {
+	font-size: 15px;
+	color: var(--text-muted);
+}
+
+.reading-tracker-goal-percent {
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--interactive-accent);
+	font-variant-numeric: tabular-nums;
+}
+
+.reading-tracker-goal-compact-label {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text-muted);
+}
+
+.is-compact .reading-tracker-goal-percent {
+	font-size: 14px;
+}
+
+.reading-tracker-goal-bar {
+	position: relative;
+	height: 10px;
+	border-radius: 5px;
+	background-color: var(--background-modifier-border);
+	overflow: visible;
+}
+
+.is-compact .reading-tracker-goal-bar {
+	height: 6px;
+}
+
+.reading-tracker-goal-fill {
+	height: 100%;
+	width: var(--reading-tracker-goal-fill, 0%);
+	border-radius: inherit;
+	background-color: var(--interactive-accent);
+	transition: width 0.3s ease;
+}
+
+.reading-tracker-goal-fill.is-complete {
+	background-color: var(--color-green, var(--interactive-success));
+}
+
+/* Where an even pace would be today */
+.reading-tracker-goal-marker {
+	position: absolute;
+	top: -4px;
+	bottom: -4px;
+	left: var(--reading-tracker-goal-marker, 0%);
+	width: 2px;
+	margin-left: -1px;
+	border-radius: 1px;
+	background-color: var(--text-normal);
+	opacity: 0.55;
+}
+
+.reading-tracker-goal-pace {
+	margin-top: 10px;
+	font-size: 14px;
+	font-weight: 600;
+}
+
+.is-compact .reading-tracker-goal-pace {
+	margin-top: 8px;
+	font-size: 12.5px;
+}
+
+.reading-tracker-goal-pace.is-ahead {
+	color: var(--color-green, var(--interactive-success));
+}
+
+.reading-tracker-goal-pace.is-behind {
+	color: var(--color-orange, var(--text-error));
+}
+
+.reading-tracker-goal-pace.is-on-pace {
+	color: var(--text-muted);
+}
+
+.reading-tracker-goal-hint {
+	margin-top: 6px;
+	font-size: 12.5px;
+	line-height: 1.5;
+	color: var(--text-muted);
+}
+
+.reading-tracker-goal-empty {
+	font-size: 13px;
+	color: var(--text-muted);
+}
+
 /* Touch screens (phones and tablets)
    A finger needs a bigger target than a pointer, and a hover style sticks
    after a tap, so cards get a pressed state instead. */
@@ -1224,6 +1346,14 @@
 .is-phone .reading-tracker-chart-panel,
 .is-phone .reading-tracker-heatmap-card {
 	padding: 12px;
+}
+
+.is-phone .reading-tracker-goal-card {
+	padding: 14px;
+}
+
+.is-phone .reading-tracker-goal-read {
+	font-size: 22px;
 }
 
 

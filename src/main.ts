@@ -1,4 +1,4 @@
-import { Plugin, MarkdownView, Platform, TFile, TAbstractFile, normalizePath } from 'obsidian';
+import { Events, Plugin, MarkdownView, Platform, TFile, TAbstractFile, normalizePath } from 'obsidian';
 import { DEFAULT_SETTINGS, ReadingTrackerSettings } from "./settings/types";
 import { ReadingTrackerSettingTab } from "./settings/settingTab";
 import { registerCommands } from "./commands";
@@ -12,6 +12,8 @@ import { registerBasesViews, unregisterBasesViews } from "./services/obsidian/ba
 const PROGRESS_ACTION_CLASS = 'reading-tracker-progress-action';
 
 export default class ReadingTrackerPlugin extends Plugin {
+	/** Lets open views redraw when a setting they show, such as the reading goal, changes. */
+	readonly events = new Events();
 	settings: ReadingTrackerSettings;
 	private vaultStructureManager: VaultStructureManager;
 
@@ -127,5 +129,6 @@ export default class ReadingTrackerPlugin extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
+		this.events.trigger('settings-changed');
 	}
 }

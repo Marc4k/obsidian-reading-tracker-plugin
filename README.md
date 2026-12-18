@@ -109,7 +109,7 @@ Four are generated in `Reading Tracker/Views/`:
 - **Shelf** — what you're reading and what's next. Drag a book from "To read" into "Reading", or use the **Start reading** button. Most recently read first.
 - **Library** — everything you're not currently reading, grouped into unread, finished, and abandoned. A finished book has a **Read again** button.
 - **Sessions** — every sitting across every book, newest first. A plain Bases table, because the session notes keep their facts in properties.
-- **Statistics** — books and pages finished (a book read twice counts twice), days you read on, time spent, average rating, books abandoned, yearly and monthly trends, top categories.
+- **Statistics** — your reading goal, books and pages finished (a book read twice counts twice), days you read on, time spent, average rating, books abandoned, yearly and monthly trends, top categories.
 
 ## Book properties
 
@@ -150,12 +150,19 @@ Recording a sitting with a finished book without choosing **Read again** is fine
 
 ## Settings
 
-Two:
-
 - **Reading tracker folder** — where everything lives
 - **Reading index heading** — the heading your sittings are listed under
+- **Reading goal** — hours to read this year and next year (see below)
 
 Everything else has one sensible answer and is simply done: a book is finished when you reach its last page, a sitting is always worth recording, and times are in your local timezone.
+
+## Reading goal
+
+Set a number of hours for the year under **Settings → Reading Tracker → Reading goal**. Next year's goal can be set too, so it's ready on January 1.
+
+The Statistics view then shows how much of it you've read, as hours and a percentage, and whether you're ahead of or behind an even pace across the year. A mark on the bar shows where that pace would put you today. Below that is what it takes from here: minutes a day and a week for the days left. The Shelf shows the same at a glance.
+
+Only the minutes you enter when recording a sitting count towards the goal, from every book, finished ones included.
 
 ## Adding books
 

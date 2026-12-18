@@ -15,6 +15,7 @@ import { ChartRenderer } from '../components/ChartRenderer';
 import { ChartPanel } from '../components/ChartPanel';
 import { ToggleButtonGroup } from '../components/ToggleButtonGroup';
 import { DetailsListRow } from '../components/DetailsListRow';
+import { GoalCard } from '../components/GoalCard';
 
 interface PeriodRenderConfig {
 	keys: string[];
@@ -68,10 +69,38 @@ export class StatisticsBasesView extends BasesViewBase {
 			text: 'Reading statistics',
 		});
 
+		this.renderGoalSection(container, doc);
 		this.renderActivitySection(container, doc, this.stats);
 		this.renderOverallSection(container, doc, this.stats);
 		this.renderTimeBasedSection(container, doc, this.stats);
 		this.renderCategorySection(container, doc, this.stats);
+	}
+
+	/**
+	 * This year's reading goal, and next year's once it's set, so a goal made
+	 * in December shows up before January.
+	 */
+	private renderGoalSection(container: HTMLElement, doc: Document): void {
+		const year = new Date().getFullYear();
+		const current = this.readingGoalProgress(year);
+		const next = this.readingGoalProgress(year + 1);
+
+		const section = container.createDiv({ cls: 'reading-tracker-stats-section' });
+
+		if (!current && !next) {
+			section.appendChild(SectionHeader.create(doc, `Reading goal ${year}`));
+			section.createDiv({
+				cls: 'reading-tracker-goal-empty',
+				text: 'No reading goal set. Add one in Settings → Reading Tracker → Reading goal.',
+			});
+			return;
+		}
+
+		for (const progress of [current, next]) {
+			if (!progress) continue;
+			section.appendChild(SectionHeader.create(doc, `Reading goal ${progress.year}`));
+			section.appendChild(GoalCard.create(progress));
+		}
 	}
 
 	private renderActivitySection(

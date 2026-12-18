@@ -3,6 +3,7 @@ import { Book, formatSeriesLabel } from '../../models/book';
 import { formatAmount, toReadingUnit } from '../../models/readingUnit';
 import { BasesViewBase } from './base';
 import { BookCard } from '../bookCard';
+import { GoalCard } from '../components/GoalCard';
 import { BookWithReadingHistory } from '../../models/bookWithReadingHistory';
 
 const BOOK_DRAG_MIME = 'application/reading-tracker-book';
@@ -48,6 +49,12 @@ export class ShelfBasesView extends BasesViewBase {
 		const unreadBooks = this.books
 			.filter(({ book }) => book.status === 'unread')
 			.sort((a, b) => this.sortBooks(a, b));
+
+		// This year's goal at a glance; the statistics view has the details.
+		const goal = this.readingGoalProgress(new Date().getFullYear());
+		if (goal) {
+			contentContainer.appendChild(GoalCard.createCompact(goal));
+		}
 
 		if (readingBooks.length === 0 && unreadBooks.length === 0) {
 			this.renderEmptyState(contentContainer);
